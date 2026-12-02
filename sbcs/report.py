@@ -13,6 +13,17 @@ from . import analysis
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 
+# Identity badge for the live demo only. cb_badge.html is kept current by the badge tool
+# in the chase-builds workspace; edit it there, not here.
+CB_BADGE = (Path(__file__).resolve().parent / "cb_badge.html").read_text(encoding="utf-8").strip()
+
+
+def add_badge(page: str) -> str:
+    if "<!-- cb-badge:start -->" in page:
+        return page
+    i = page.rfind("</body>")
+    return page[:i] + CB_BADGE + "\n" + page[i:] if i >= 0 else page + CB_BADGE + "\n"
+
 CSS = """
 :root{--ink:#2a2019;--ink2:rgba(42,32,25,.68);--glass:rgba(255,250,244,.34);--edge:rgba(255,255,255,.6);
 --card:rgba(255,252,248,.66);--accent:#0f766e;--warn:#a8670f;--shadow:rgba(70,40,20,.22)}
@@ -268,7 +279,7 @@ def build(data: analysis.Data | None = None, out: Path | None = None) -> Path:
 <footer>Chase Builds &middot; MIT licensed &middot; <a href="https://github.com/chasebuilds/small-business-county-study">source</a></footer>
 </body></html>"""
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page, encoding="utf-8")
+    out.write_text(add_badge(page), encoding="utf-8")
     (out.parent / "findings.json").write_text(
         json.dumps(
             {
