@@ -24,6 +24,22 @@ def add_badge(page: str) -> str:
     i = page.rfind("</body>")
     return page[:i] + CB_BADGE + "\n" + page[i:] if i >= 0 else page + CB_BADGE + "\n"
 
+URL = "https://chasebuilds.github.io/small-business-county-study/"
+# Structured data so search engines and AI assistants can cite the study and its author.
+LD = json.dumps({
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Small businesses in Eastern Kentucky lost jobs while the state and the country grew",
+    "description": "Payroll jobs in 31 Eastern Kentucky counties fell 6.7% from 2012 to 2023 while Kentucky grew "
+                   "15.3% and the US 20.6%. Built from 41 raw Census files with checksums; one command rebuilds every chart.",
+    "url": URL,
+    "author": {"@type": "Person", "@id": "https://chasebuilds.github.io/#person", "name": "Chase Caicedo",
+               "url": "https://chasebuilds.github.io/"},
+    "about": ["Eastern Kentucky", "Small business", "County Business Patterns", "American Community Survey"],
+    "spatialCoverage": {"@type": "Place", "name": "Eastern Kentucky"},
+    "isBasedOn": "https://www.census.gov/programs-surveys/cbp.html",
+}, indent=1)
+
 CSS = """
 :root{--ink:#2a2019;--ink2:rgba(42,32,25,.68);--glass:rgba(255,250,244,.34);--edge:rgba(255,255,255,.6);
 --card:rgba(255,252,248,.66);--accent:#0f766e;--warn:#a8670f;--shadow:rgba(70,40,20,.22)}
@@ -199,6 +215,10 @@ def build(data: analysis.Data | None = None, out: Path | None = None) -> Path:
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Small Business in Eastern Kentucky Counties</title>
 <meta name="description" content="Reproducible analysis of small-business conditions in 31 Eastern Kentucky counties versus Kentucky and the US, from free Census data.">
+<link rel="canonical" href="{URL}">
+<script type="application/ld+json">
+{LD}
+</script>
 <style>{CSS}</style></head><body>
 <nav class="nav" aria-label="Sections"><a href="#findings">Findings</a><a href="#density">Density</a><a href="#jobs">Jobs</a><a href="#types">Business types</a><a href="#internet">Broadband</a><a href="#income">Income</a><a href="#caveats">Caveats</a><a href="#sources">Sources</a></nav>
 <main>
